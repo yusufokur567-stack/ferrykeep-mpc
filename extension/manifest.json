@@ -11,7 +11,11 @@
   ],
   "action": {
     "default_title": "Ferrykeep MPC",
-    "default_popup": "popup.html"
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
   },
   "options_ui": {
     "page": "popup.html",
@@ -27,5 +31,11 @@
     "https://gemini.google.com/*",
     "https://*/*"
   ],
-  "default_locale": "en"
+  "default_locale": "en",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
 }
