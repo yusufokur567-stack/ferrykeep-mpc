@@ -1,3 +1,4 @@
+import { LocalizedError, message } from "./i18n.mjs";
 import { providers } from "./providers.mjs";
 
 const encoder = new TextEncoder();
@@ -6,7 +7,7 @@ export function conversationMarkdown(chat) {
   const provider = providers[chat.source.provider]?.name ?? chat.source.provider;
   return [
     `# ${chat.source.title.replace(/\r?\n/g, " ")}`,
-    chat.messages.map(({ role, text }) => `## ${role === "user" ? "Kullanıcı" : provider}\n\n${text}`).join("\n\n"),
+    chat.messages.map(({ role, text }) => `## ${role === "user" ? message("user_speaker") : provider}\n\n${text}`).join("\n\n"),
   ].join("\n\n") + "\n";
 }
 
@@ -44,7 +45,7 @@ export function zip(entries) {
   const directory = [];
   let offset = 0;
   let directorySize = 0;
-  if (entries.length > 65535) throw new Error("ZIP dosya sayısı sınırı aşıldı.");
+  if (entries.length > 65535) throw new LocalizedError("zip_limit");
 
   for (const [name, value] of entries) {
     const filename = encoder.encode(name);

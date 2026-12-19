@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,60 +10,60 @@
 <body>
   <main>
     <h1>Ferrykeep MPC</h1>
-    <p id="status" role="status">Sohbet okunuyor…</p>
+    <p id="status" role="status" data-i18n="reading_chat"></p>
     <details id="projects" hidden>
-      <summary>Proje kaydı</summary>
-      <label for="project">Aktarılacak proje</label>
+      <summary data-i18n="project_record"></summary>
+      <label for="project" data-i18n="project_to_transfer"></label>
       <select id="project">
-        <option value="">Yalnızca sohbet</option>
-        <option value="new">Yeni proje</option>
+        <option value="" data-i18n="chat_only"></option>
+        <option value="new" data-i18n="new_project"></option>
       </select>
       <form id="project-form" hidden>
-        <label for="title">Proje adı</label>
-        <input id="title" type="text" maxlength="120" required>
-        <label for="goal">Amaç</label>
-        <textarea id="goal" rows="2" maxlength="1000"></textarea>
-        <label for="constraints">Kısıtlar</label>
-        <textarea id="constraints" rows="2" maxlength="2000"></textarea>
-        <label for="decisions">Güncel kararlar</label>
-        <textarea id="decisions" rows="3" maxlength="6000"></textarea>
-        <label for="nextStep">Sıradaki adım</label>
-        <textarea id="nextStep" rows="2" maxlength="1000"></textarea>
-        <pre id="project-review" aria-label="Önerilen değişiklikler" hidden></pre>
-        <button id="approve-project" type="submit">Onayla ve yerelde kaydet</button>
-        <button id="reset-project" class="secondary" type="button">Taslağı geri al</button>
-        <button id="copy-proposal" class="secondary" type="button" hidden>Modelden özet önerisi iste</button>
-        <button id="read-proposal" class="secondary" type="button" hidden>Sohbetten öneriyi al</button>
+        <label for="title" data-i18n="project_title"></label>
+        <input id="title" dir="auto" type="text" maxlength="120" required>
+        <label for="goal" data-i18n="goal"></label>
+        <textarea id="goal" dir="auto" rows="2" maxlength="1000"></textarea>
+        <label for="constraints" data-i18n="constraints"></label>
+        <textarea id="constraints" dir="auto" rows="2" maxlength="2000"></textarea>
+        <label for="decisions" data-i18n="decisions"></label>
+        <textarea id="decisions" dir="auto" rows="3" maxlength="6000"></textarea>
+        <label for="nextStep" data-i18n="next_step"></label>
+        <textarea id="nextStep" dir="auto" rows="2" maxlength="1000"></textarea>
+        <pre id="project-review" data-i18n-label="proposed_changes" hidden></pre>
+        <button id="approve-project" type="submit" data-i18n="approve_project"></button>
+        <button id="reset-project" class="secondary" type="button" data-i18n="reset_project"></button>
+        <button id="copy-proposal" class="secondary" type="button" hidden data-i18n="request_proposal"></button>
+        <button id="read-proposal" class="secondary" type="button" hidden data-i18n="import_proposal"></button>
       </form>
       <details id="memory" hidden>
-        <summary>Proje hafızası</summary>
-        <button id="save-chat" class="secondary" type="button">Bu sohbeti hafızaya kaydet</button>
-        <label for="project-file">Projeye dosya ekle</label>
+        <summary data-i18n="project_memory"></summary>
+        <button id="save-chat" class="secondary" type="button" data-i18n="save_chat"></button>
+        <label for="project-file" data-i18n="add_file"></label>
         <input id="project-file" type="file">
-        <label for="memory-query">Sohbet ve dosya ara</label>
-        <input id="memory-query" type="search">
+        <label for="memory-query" data-i18n="search_memory"></label>
+        <input id="memory-query" dir="auto" type="search">
         <p id="memory-count" role="status"></p>
         <ul id="memory-results"></ul>
-        <button id="export-project-zip" class="secondary" type="button">Sohbetleri ve dosyaları ZIP indir</button>
+        <button id="export-project-zip" class="secondary" type="button" data-i18n="export_zip"></button>
         <details>
-          <summary>Ortak MCP hafızası</summary>
-          <label for="memory-url">Ferrykeep HTTPS sunucusu</label>
-          <input id="memory-url" type="url" placeholder="https://memory.example.com">
-          <label for="memory-token">Yayınlama anahtarı</label>
-          <input id="memory-token" type="password" autocomplete="off">
-          <button id="publish-memory" class="secondary" type="button">Bu projeyi ortak hafızaya yayınla</button>
+          <summary data-i18n="shared_memory"></summary>
+          <label for="memory-url" data-i18n="https_server"></label>
+          <input id="memory-url" dir="ltr" type="url" placeholder="https://memory.example.com">
+          <label for="memory-token" data-i18n="publish_key"></label>
+          <input id="memory-token" dir="ltr" type="password" autocomplete="off">
+          <button id="publish-memory" class="secondary" type="button" data-i18n="publish_project"></button>
         </details>
-        <button id="export-project" class="secondary" type="button">MCP için proje JSON’u indir</button>
+        <button id="export-project" class="secondary" type="button" data-i18n="export_project"></button>
       </details>
       <p id="project-status" role="status"></p>
     </details>
-    <section id="transfer" hidden aria-label="Sohbet aktarımı">
-      <label for="destination">Hedef uygulama</label>
+    <section id="transfer" hidden data-i18n-label="transfer_chat">
+      <label for="destination" data-i18n="target_app"></label>
       <select id="destination"></select>
-      <label for="draft">Aktarılacak metin</label>
-      <textarea id="draft" rows="8" spellcheck="false"></textarea>
-      <button id="export-markdown" class="secondary" type="button">Sohbeti Markdown indir</button>
-      <button id="continue" type="button">Taslağı hedef sohbete yerleştir</button>
+      <label for="draft" data-i18n="transfer_text"></label>
+      <textarea id="draft" dir="auto" rows="8" spellcheck="false"></textarea>
+      <button id="export-markdown" class="secondary" type="button" data-i18n="export_markdown"></button>
+      <button id="continue" type="button" data-i18n="insert_draft"></button>
     </section>
   </main>
 </body>

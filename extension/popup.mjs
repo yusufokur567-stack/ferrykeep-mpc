@@ -1,3 +1,4 @@
+import { LocalizedError, localizePopup, message } from "./i18n.mjs";
 import { conversationMarkdown, download } from "./export.mjs";
 import { initMemory } from "./memory-panel.mjs";
 import { initProjects } from "./project-panel.mjs";
@@ -5,6 +6,8 @@ import { readConversation } from "./capture.mjs";
 import { createHandoff, formatHandoff } from "./handoff.mjs";
 
 import { providerForOrigin, providers } from "./providers.mjs";
+
+localizePopup(document);
 
 const status = document.getElementById("status");
 const transfer = document.getElementById("transfer");
@@ -14,7 +17,7 @@ const destination = document.getElementById("destination");
 let navigating = false;
 let projectPending = false;
 
-const unsupportedTab = "ChatGPT, Claude veya Gemini’de bir sohbet aç ve eklentiye tekrar tıkla.";
+const unsupportedTab = message("unsupported_tab");
 
 async function loadProjects(tab, provider, fullChat, transcript) {
   const selectMemory = initMemory({
@@ -22,9 +25,9 @@ async function loadProjects(tab, provider, fullChat, transcript) {
     appendContext(item) {
       const excerpt = item.text.slice(0, 12000);
       if (draft.value.length + excerpt.length + item.title.length > 98000) {
-        throw new Error("Aktarım taslağı çok uzun. Yeni kayıt eklemeden önce metni kısalt.");
+        throw new LocalizedError("draft_too_long");
       }
-      draft.value += `\n\nArşivden seçilen kaynak (eski bağlam) · ${item.title}\n${excerpt}`;
+      draft.value += `\n\n${message("archive_context", item.title)}\n${excerpt}`;
     },
   });
   await initProjects({
@@ -35,7 +38,7 @@ async function loadProjects(tab, provider, fullChat, transcript) {
       if ("text" in change) {
         draft.value = change.text ?? (fullChat ? transcript : "");
         selectMemory(change.project).catch(() => {
-          status.textContent = "Proje hafızası açılamadı.";
+          status.textContent = message("memory_open_error");
         });
       }
       if ("pending" in change) {
@@ -68,7 +71,7 @@ async function loadConversation() {
     }
     const handoff = createHandoff(capture.result.title, capture.result.messages, source);
     if (!handoff.messages.length) {
-      status.textContent = "Okunabilen bir mesaj bulunamadı. Sohbet yüklenince tekrar dene.";
+      status.textContent = message("no_messages");
       await loadProjects();
       return;
     }
@@ -83,20 +86,20 @@ async function loadConversation() {
     const transcript = formatHandoff(handoff);
     draft.value = transcript;
     transfer.hidden = false;
-    status.textContent = `${providers[source].name} · ${handoff.messages.length} mesaj hazır.`;
+    status.textContent = message("messages_ready", providers[source].name, handoff.messages.length);
     const fullChat = { source: handoff.source, messages: capture.result.messages };
     document.getElementById("export-markdown").addEventListener("click", () => {
       download("ferrykeep-sohbet.md", new Blob([conversationMarkdown(fullChat)], { type: "text/markdown;charset=utf-8" }));
     });
     await loadProjects(tab, providers[source], fullChat, transcript);
   } catch {
-    status.textContent = "Sohbet okunamadı. Kaynak sekmeyi yenileyip tekrar dene.";
+    status.textContent = message("chat_read_error");
   }
 }
 
 continueButton.addEventListener("click", async () => {
   if (!draft.value.trim()) {
-    status.textContent = "Aktarmak için önizlemeye metin ekle.";
+    status.textContent = message("draft_required");
     draft.focus();
     return;
   }
@@ -110,7 +113,7 @@ continueButton.addEventListener("click", async () => {
   try {
     const origins = [new URL(target.newChat).origin + "/*"];
     if (chrome.permissions && await chrome.permissions.request({ origins })) {
-      status.textContent = "Hedef yazı alanı hazırlanıyor…";
+      status.textContent = message("preparing_destination");
       const result = await chrome.runtime.sendMessage({
         type: "open-draft", target: destination.value, text,
       });
@@ -128,7 +131,7 @@ continueButton.addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(text);
   } catch {
-    status.textContent = "Pano kullanılamadı. Seçili metni elle kopyalayabilirsin.";
+    status.textContent = message("clipboard_error");
     draft.select();
     navigating = false;
     continueButton.disabled = projectPending;
@@ -136,11 +139,11 @@ continueButton.addEventListener("click", async () => {
   }
 
   try {
-    status.textContent = "Metin panoya kopyalandı. Hedefte yapıştırabilirsin.";
+    status.textContent = message("clipboard_ready");
     if (fallbackTab != null) await chrome.tabs.update(fallbackTab, { active: true });
     else await chrome.tabs.create({ url: target.newChat });
   } catch {
-    status.textContent = `Metin kopyalandı. ${target.name} uygulamasını açıp yapıştırabilirsin.`;
+    status.textContent = message("open_target_manually", target.name);
   } finally {
     navigating = false;
     continueButton.disabled = projectPending;

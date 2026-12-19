@@ -11,7 +11,7 @@ Move a conversation between ChatGPT, Claude, and Gemini. The browser extension p
 3. Click **Load unpacked** and select the extracted `extension` folder.
 4. Open a conversation in ChatGPT, Claude, or Gemini. Click **Ferrykeep MPC**, choose a destination, and review the draft before sending.
 
-You can use the extension locally without an account or a server. The extension currently displays Turkish labels. **Proje kaydı** opens project records, **Proje hafızası** opens project memory, and **Ortak MCP hafızası** opens publishing.
+You can use the extension locally without an account or a server. It opens in the browser’s language when available: English, Chinese, Hindi, Spanish, Arabic, or Turkish. Other browser languages use English.
 
 ## Optional shared project memory
 
@@ -31,7 +31,7 @@ The browser extension and server are included here. To give an assistant access 
    ```
 
 4. Open `https://YOUR-HOST/account`, create your account, and save the sign-in key shown at registration. Create a project and save its publishing and connector approval keys.
-5. In the Chrome extension, choose a local project and open **Proje hafızası → Ortak MCP hafızası**. Enter your HTTPS origin and that project's publishing key, then publish.
+5. In the Chrome extension, choose a local project and open **Project memory → Shared MCP memory**. Enter your HTTPS origin and that project's publishing key, then publish.
 6. Add `https://YOUR-HOST/mcp` as an OAuth custom connector in ChatGPT, Claude, or Gemini. Use dynamic registration if prompted. Enter the project's approval key on the Ferrykeep consent page. Use a new conversation to ask the assistant for the current decision or a saved file.
 
 The public server code uses SQLite-backed Durable Objects, available on Workers Free. Custom connector availability depends on the assistant and account. A grant reads one project. To change projects, reauthorize the connector with the other project's key. Rotating a project's keys revokes existing connector tokens for that project. MCP returns saved text and file names. The ZIP export contains original attachment bytes.

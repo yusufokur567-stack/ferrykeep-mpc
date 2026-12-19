@@ -29,8 +29,8 @@ export async function forgetMemory(storage, projectId, itemId) {
   await storage.remove(prefix(projectId) + itemId);
 }
 
-export async function readProjectFile(file) {
-  if (file.size > MAX_FILE) throw new Error("Dosya başına sınır 1 MB.");
+export async function readProjectFile(file, sizeError = () => new Error("Dosya başına sınır 1 MB.")) {
+  if (file.size > MAX_FILE) throw sizeError();
   const bytes = new Uint8Array(await file.arrayBuffer());
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);

@@ -1,3 +1,4 @@
+import { LocalizedError, message } from "./i18n.mjs";
 import { insertDraft } from "./composer.mjs";
 import { formatProject, listProjects, projectChanges, projectFields, proposalPrompt, readProposal, saveProject } from "./project.mjs";
 
@@ -23,7 +24,7 @@ export async function initProjects({ messages, sourceTab, provider, onChange }) 
   function refresh() {
     const changes = projectChanges(current, readFields());
     review.textContent = changes.map(({ label, before, after }) =>
-      `${label}\nÖnce: ${before || "—"}\nSonra: ${after || "—"}`
+      `${label}\n${message("before", before || "—")}\n${message("after", after || "—")}`
     ).join("\n\n");
     review.hidden = changes.length === 0;
     approve.disabled = saving || (current && changes.length === 0);
@@ -79,7 +80,7 @@ export async function initProjects({ messages, sourceTab, provider, onChange }) 
   try {
     records = await listProjects(storage);
   } catch {
-    feedback.textContent = "Yerel proje kayıtları açılamadı.";
+    feedback.textContent = message("projects_open_error");
     return;
   }
 
@@ -91,7 +92,7 @@ export async function initProjects({ messages, sourceTab, provider, onChange }) 
   });
   form.addEventListener("input", refresh);
   reset.addEventListener("click", () => {
-    feedback.textContent = "Taslak değişiklikleri geri alındı.";
+    feedback.textContent = message("draft_reset");
     renderProject();
   });
   form.addEventListener("submit", async (event) => {
@@ -102,12 +103,12 @@ export async function initProjects({ messages, sourceTab, provider, onChange }) 
     try {
       const saved = await saveProject(storage, navigator.locks, current, readFields());
       records = [...records.filter(({ id }) => id !== saved.id), saved];
-      records.sort((a, b) => a.title.localeCompare(b.title, "tr"));
+      records.sort((a, b) => a.title.localeCompare(b.title, message("ui_language")));
       renderPicker(saved.id);
       renderProject();
-      feedback.textContent = `Sürüm ${saved.revision} yerelde kaydedildi.`;
+      feedback.textContent = message("revision_saved", saved.revision);
     } catch (error) {
-      feedback.textContent = error.message;
+      feedback.textContent = error instanceof LocalizedError ? error.message : message("project_action_error");
     } finally {
       saving = false;
       refresh();
@@ -123,13 +124,13 @@ export async function initProjects({ messages, sourceTab, provider, onChange }) 
         args: [new URL(sourceTab.url).origin, provider.composer, request],
       });
       if (result === "inserted") {
-        feedback.textContent = "Özet isteği sohbet alanında hazır. Gönderdikten sonra öneriyi al.";
+        feedback.textContent = message("proposal_inserted");
         return;
       }
       await navigator.clipboard.writeText(request);
-      feedback.textContent = "İstek panoda. Bu sohbete yapıştırıp gönder. Yanıt bitince eklentiyi aç, projeyi seç ve öneriyi al.";
+      feedback.textContent = message("proposal_copied");
     } catch {
-      feedback.textContent = "Öneri isteği panoya kopyalanamadı.";
+      feedback.textContent = message("proposal_copy_error");
     }
   });
 
@@ -138,9 +139,9 @@ export async function initProjects({ messages, sourceTab, provider, onChange }) 
       const proposed = readProposal(messages, current);
       for (const [key, control] of fields) control.value = proposed[key];
       refresh();
-      feedback.textContent = review.hidden ? "Öneri mevcut kayıtla aynı." : "Önerilen değişiklikleri incele ve onayla.";
+      feedback.textContent = review.hidden ? message("proposal_unchanged") : message("proposal_review");
     } catch (error) {
-      feedback.textContent = error.message;
+      feedback.textContent = error instanceof LocalizedError ? error.message : message("project_action_error");
     }
   });
 }
