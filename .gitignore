@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.wrangler/
+.DS_Store
+.env*
+.dev.vars*
+wrangler.toml
+secrets*.json
+*-secrets.json
+*.pem
+*.key
+*.token
+*.sqlite*
+*.zip
+snapshot*.json
+ferrykeep-project*.json

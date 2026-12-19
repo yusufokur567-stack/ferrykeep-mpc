@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ferrykeep MPC</title>
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.mjs"></script>
+</head>
+<body>
+  <main>
+    <h1>Ferrykeep MPC</h1>
+    <p id="status" role="status">Sohbet okunuyor…</p>
+    <details id="projects" hidden>
+      <summary>Proje kaydı</summary>
+      <label for="project">Aktarılacak proje</label>
+      <select id="project">
+        <option value="">Yalnızca sohbet</option>
+        <option value="new">Yeni proje</option>
+      </select>
+      <form id="project-form" hidden>
+        <label for="title">Proje adı</label>
+        <input id="title" type="text" maxlength="120" required>
+        <label for="goal">Amaç</label>
+        <textarea id="goal" rows="2" maxlength="1000"></textarea>
+        <label for="constraints">Kısıtlar</label>
+        <textarea id="constraints" rows="2" maxlength="2000"></textarea>
+        <label for="decisions">Güncel kararlar</label>
+        <textarea id="decisions" rows="3" maxlength="6000"></textarea>
+        <label for="nextStep">Sıradaki adım</label>
+        <textarea id="nextStep" rows="2" maxlength="1000"></textarea>
+        <pre id="project-review" aria-label="Önerilen değişiklikler" hidden></pre>
+        <button id="approve-project" type="submit">Onayla ve yerelde kaydet</button>
+        <button id="reset-project" class="secondary" type="button">Taslağı geri al</button>
+        <button id="copy-proposal" class="secondary" type="button" hidden>Modelden özet önerisi iste</button>
+        <button id="read-proposal" class="secondary" type="button" hidden>Sohbetten öneriyi al</button>
+      </form>
+      <details id="memory" hidden>
+        <summary>Proje hafızası</summary>
+        <button id="save-chat" class="secondary" type="button">Bu sohbeti hafızaya kaydet</button>
+        <label for="project-file">Projeye dosya ekle</label>
+        <input id="project-file" type="file">
+        <label for="memory-query">Sohbet ve dosya ara</label>
+        <input id="memory-query" type="search">
+        <p id="memory-count" role="status"></p>
+        <ul id="memory-results"></ul>
+        <button id="export-project-zip" class="secondary" type="button">Sohbetleri ve dosyaları ZIP indir</button>
+        <details>
+          <summary>Ortak MCP hafızası</summary>
+          <label for="memory-url">Ferrykeep HTTPS sunucusu</label>
+          <input id="memory-url" type="url" placeholder="https://memory.example.com">
+          <label for="memory-token">Yayınlama anahtarı</label>
+          <input id="memory-token" type="password" autocomplete="off">
+          <button id="publish-memory" class="secondary" type="button">Bu projeyi ortak hafızaya yayınla</button>
+        </details>
+        <button id="export-project" class="secondary" type="button">MCP için proje JSON’u indir</button>
+      </details>
+      <p id="project-status" role="status"></p>
+    </details>
+    <section id="transfer" hidden aria-label="Sohbet aktarımı">
+      <label for="destination">Hedef uygulama</label>
+      <select id="destination"></select>
+      <label for="draft">Aktarılacak metin</label>
+      <textarea id="draft" rows="8" spellcheck="false"></textarea>
+      <button id="export-markdown" class="secondary" type="button">Sohbeti Markdown indir</button>
+      <button id="continue" type="button">Taslağı hedef sohbete yerleştir</button>
+    </section>
+  </main>
+</body>
+</html>

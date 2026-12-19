@@ -1,0 +1,16 @@
+name = "ferrykeep-mpc"
+main = "mcp/worker.mjs"
+compatibility_date = "2026-08-04"
+workers_dev = true
+preview_urls = false
+
+[vars]
+FERRYKEEP_PUBLIC_ORIGIN = "https://ferrykeep-mpc.YOUR-SUBDOMAIN.workers.dev"
+
+[[durable_objects.bindings]]
+name = "PROJECT"
+class_name = "ProjectMemory"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ProjectMemory"]

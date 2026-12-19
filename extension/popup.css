@@ -1,0 +1,57 @@
+:root {
+  color-scheme: light;
+  font: 14px/1.5 system-ui, sans-serif;
+  background: #f8f7f1;
+  color: #1c2b24;
+}
+
+body { width: 360px; margin: 0; }
+main { padding: 20px; }
+h1 { margin: 0; font-size: 23px; letter-spacing: -.04em; }
+p { margin: 8px 0 14px; color: #45584e; }
+label { display: block; margin-bottom: 6px; font-weight: 600; }
+
+input, textarea, select, button { box-sizing: border-box; width: 100%; font: inherit; }
+
+select { margin-bottom: 12px; }
+
+input, textarea, select {
+  padding: 10px;
+  border: 1px solid #84958b;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+}
+
+textarea { resize: vertical; }
+
+button {
+  margin-top: 8px;
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: #174632;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled { opacity: .6; cursor: default; }
+:focus-visible { outline: 2px solid #236c54; outline-offset: 3px; }
+
+details { margin-bottom: 14px; padding: 10px; border: 1px solid #b5c2b9; border-radius: 8px; }
+summary { font-weight: 600; cursor: pointer; }
+details label { margin-top: 8px; }
+#project-status:empty { display: none; }
+#project-review {
+  margin: 8px 0 0;
+  padding: 8px;
+  border-radius: 6px;
+  background: #eaf0e9;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 130px;
+  overflow-y: auto;
+}
+button.secondary { background: #e5eee6; color: #174632; }

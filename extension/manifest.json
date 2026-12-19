@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Ferrykeep MPC",
+  "version": "0.5.0",
+  "description": "ChatGPT, Claude ve Gemini arasında seçtiğin sohbet bağlamını taşı.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "clipboardWrite",
+    "storage"
+  ],
+  "action": {
+    "default_title": "Ferrykeep MPC",
+    "default_popup": "popup.html"
+  },
+  "options_ui": {
+    "page": "popup.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "background.mjs",
+    "type": "module"
+  },
+  "optional_host_permissions": [
+    "https://chatgpt.com/*",
+    "https://claude.ai/*",
+    "https://gemini.google.com/*",
+    "https://*/*"
+  ]
+}
