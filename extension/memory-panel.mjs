@@ -12,13 +12,21 @@ export function initMemory({ handoff, appendContext }) {
   let current;
   let items = [];
 
+  function reportError(error) {
+    feedback.textContent = error instanceof LocalizedError ? error.message : message("memory_action_error");
+  }
+
   function button(label, action) {
     const control = document.createElement("button");
     control.type = "button";
     control.className = "secondary";
     control.textContent = label;
-    control.addEventListener("click", () => {
-      Promise.resolve().then(action).catch((error) => { feedback.textContent = error instanceof LocalizedError ? error.message : message("memory_action_error"); });
+    control.addEventListener("click", async () => {
+      try {
+        await action();
+      } catch (error) {
+        reportError(error);
+      }
     });
     return control;
   }
@@ -62,8 +70,10 @@ export function initMemory({ handoff, appendContext }) {
     if (!current) return;
     const project = current;
     await storeMemory(storage, project.id, await itemPromise);
-    if (current?.id === project.id) await select(project);
-    feedback.textContent = message("memory_saved");
+    if (current?.id === project.id) {
+      await select(project);
+      if (current?.id === project.id) feedback.textContent = message("memory_saved");
+    }
   }
 
   search.addEventListener("input", render);
@@ -74,17 +84,23 @@ export function initMemory({ handoff, appendContext }) {
       title: handoff.source.title,
       provider: handoff.source.provider,
       text: conversationMarkdown(handoff),
-    }).catch((error) => { feedback.textContent = error instanceof LocalizedError ? error.message : message("memory_action_error"); });
+    }).catch(reportError);
   });
   get("project-file").addEventListener("change", (event) => {
     const file = event.target.files[0];
     event.target.value = "";
-    if (file) save(readProjectFile(file, () => new LocalizedError("file_too_large"))).catch((error) => { feedback.textContent = error instanceof LocalizedError ? error.message : message("memory_action_error"); });
+    if (file) save(readProjectFile(file, () => new LocalizedError("file_too_large"))).catch(reportError);
   });
-  get("export-project").addEventListener("click", () => {
-    if (!current) return;
-    const bundle = { version: 1, project: current, items };
-    download("ferrykeep-project.json", new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" }));
+  get("export-project").addEventListener("click", async () => {
+    const project = current;
+    if (!project) return;
+    try {
+      const records = await projectMemory(storage, project.id);
+      const bundle = { version: 1, project, items: records };
+      download("ferrykeep-project.json", new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" }));
+    } catch (error) {
+      reportError(error);
+    }
   });
   get("export-project-zip").addEventListener("click", async () => {
     const project = current;
@@ -92,7 +108,7 @@ export function initMemory({ handoff, appendContext }) {
     try {
       download("ferrykeep-project.zip", projectZip(project, await projectMemory(storage, project.id)));
     } catch (error) {
-      feedback.textContent = error instanceof LocalizedError ? error.message : message("memory_action_error");
+      reportError(error);
     }
   });
   const publish = get("publish-memory");

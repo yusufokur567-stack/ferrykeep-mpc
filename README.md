@@ -1,6 +1,6 @@
 # Ferrykeep MPC
 
-Move a conversation between ChatGPT, Claude, and Gemini. The browser extension prepares a draft in the destination and lets you review it before sending. Save project decisions, next steps, conversations, and plain-text files locally, or share a project with your assistants through a private, read-only MCP connection.
+Carry the latest messages from ChatGPT, Claude, or Gemini into a draft in another assistant. Keep project decisions, next steps, chats, and files in the browser, or publish a project for read-only access over MCP.
 
 **Installation** · [English](#quick-start) · [简体中文](docs/installation.zh-CN.md) · [हिन्दी](docs/installation.hi.md) · [Español](docs/installation.es.md) · [العربية](docs/installation.ar.md)
 
@@ -9,17 +9,17 @@ Move a conversation between ChatGPT, Claude, and Gemini. The browser extension p
 1. Download the repository from **Code → Download ZIP** and extract it, or clone it with Git.
 2. In Chrome, open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and select the extracted `extension` folder.
-4. Open a conversation in ChatGPT, Claude, or Gemini. Click **Ferrykeep MPC**, choose a destination, and review the draft before sending.
+4. Open a conversation, click **Ferrykeep MPC**, and choose a destination. Review the draft and click **Insert draft in the destination conversation**. If the browser blocks insertion, paste the copied draft into the destination.
 
-You can use the extension locally without an account or a server. It opens in the browser’s language when available: English, Chinese, Hindi, Spanish, Arabic, or Turkish. Other browser languages use English.
+Local use requires no account or server. The extension follows the browser language in English, Chinese, Hindi, Spanish, Arabic, and Turkish, with English as the fallback.
 
 ## Optional shared project memory
 
-The browser extension and server are included here. To give an assistant access to shared memory, use an HTTPS server you control.
+For MCP access from the web assistants, deploy the server to an HTTPS address. The example uses a SQLite-backed Durable Object on Cloudflare Workers Free.
 
 1. Install Node.js 22 or newer and run `npm ci`.
 2. Copy `wrangler.example.toml` to `wrangler.toml`. Set the Worker name and replace `FERRYKEEP_PUBLIC_ORIGIN` with your exact public HTTPS origin, with no trailing slash.
-3. Create a JSON file outside this repository with these three keys. Each value must be a separate random secret of at least 32 characters. Then sign in to Cloudflare and deploy the Worker.
+3. In a private JSON file, set the three deployment secrets below to distinct random values of at least 32 characters. Then deploy the Worker.
 
    - `FERRYKEEP_MCP_READ_TOKEN`
    - `FERRYKEEP_MCP_PUBLISH_TOKEN`
@@ -30,11 +30,11 @@ The browser extension and server are included here. To give an assistant access 
    npx wrangler deploy --strict --secrets-file /path/to/private/secrets.json
    ```
 
-4. Open `https://YOUR-HOST/account`, create your account, and save the sign-in key shown at registration. Create a project and save its publishing and connector approval keys.
-5. In the Chrome extension, choose a local project and open **Project memory → Shared MCP memory**. Enter your HTTPS origin and that project's publishing key, then publish.
-6. Add `https://YOUR-HOST/mcp` as an OAuth custom connector in ChatGPT, Claude, or Gemini. Use dynamic registration if prompted. Enter the project's approval key on the Ferrykeep consent page. Use a new conversation to ask the assistant for the current decision or a saved file.
+4. Open `https://YOUR-HOST/account`, create an account, and save the sign-in key. Create a project to get its publishing and connector approval keys.
+5. In the extension, select the local project and open **Project memory → Shared MCP memory**. Publish with your server's HTTPS origin and the project's publishing key.
+6. Add `https://YOUR-HOST/mcp` as a custom OAuth connector in ChatGPT, Claude, or Gemini. Choose dynamic registration if prompted, then enter the project's approval key on the Ferrykeep consent page.
 
-The public server code uses SQLite-backed Durable Objects, available on Workers Free. Custom connector availability depends on the assistant and account. A grant reads one project. To change projects, reauthorize the connector with the other project's key. Rotating a project's keys revokes existing connector tokens for that project. MCP returns saved text and file names. The ZIP export contains original attachment bytes.
+Each connector grant reads one project. To switch projects, reconnect with the other project's approval key. Rotating a project's keys revokes its existing grants. Custom connector availability depends on the assistant and account. Use the ZIP export to retrieve original attachments.
 
 ## License
 

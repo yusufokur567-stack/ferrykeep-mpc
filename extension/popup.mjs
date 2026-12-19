@@ -4,7 +4,6 @@ import { initMemory } from "./memory-panel.mjs";
 import { initProjects } from "./project-panel.mjs";
 import { readConversation } from "./capture.mjs";
 import { createHandoff, formatHandoff } from "./handoff.mjs";
-
 import { providerForOrigin, providers } from "./providers.mjs";
 
 localizePopup(document);
@@ -17,17 +16,17 @@ const destination = document.getElementById("destination");
 let navigating = false;
 let projectPending = false;
 
-const unsupportedTab = message("unsupported_tab");
-
-async function loadProjects(tab, provider, fullChat, transcript) {
+async function loadProjects(conversation) {
+  const { tab, provider, fullChat, transcript = "" } = conversation ?? {};
   const selectMemory = initMemory({
     handoff: fullChat,
     appendContext(item) {
       const excerpt = item.text.slice(0, 12000);
-      if (draft.value.length + excerpt.length + item.title.length > 98000) {
+      const appendix = `\n\n${message("archive_context", item.title)}\n${excerpt}`;
+      if (draft.value.length + appendix.length > 98000) {
         throw new LocalizedError("draft_too_long");
       }
-      draft.value += `\n\n${message("archive_context", item.title)}\n${excerpt}`;
+      draft.value += appendix;
     },
   });
   await initProjects({
@@ -36,7 +35,7 @@ async function loadProjects(tab, provider, fullChat, transcript) {
     messages: fullChat?.messages ?? [],
     onChange(change) {
       if ("text" in change) {
-        draft.value = change.text ?? (fullChat ? transcript : "");
+        draft.value = change.text ?? transcript;
         selectMemory(change.project).catch(() => {
           status.textContent = message("memory_open_error");
         });
@@ -54,8 +53,7 @@ async function loadConversation() {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     const source = tab?.url && providerForOrigin(new URL(tab.url).origin);
     if (tab?.id == null || !source) {
-      status.textContent = unsupportedTab;
-      await loadProjects();
+      status.textContent = message("unsupported_tab");
       return;
     }
 
@@ -65,14 +63,12 @@ async function loadConversation() {
       args: [providers[source]],
     });
     if (!capture?.result) {
-      status.textContent = unsupportedTab;
-      await loadProjects();
+      status.textContent = message("chat_read_error");
       return;
     }
     const handoff = createHandoff(capture.result.title, capture.result.messages, source);
     if (!handoff.messages.length) {
       status.textContent = message("no_messages");
-      await loadProjects();
       return;
     }
 
@@ -91,7 +87,7 @@ async function loadConversation() {
     document.getElementById("export-markdown").addEventListener("click", () => {
       download("ferrykeep-sohbet.md", new Blob([conversationMarkdown(fullChat)], { type: "text/markdown;charset=utf-8" }));
     });
-    await loadProjects(tab, providers[source], fullChat, transcript);
+    return { tab, provider: providers[source], fullChat, transcript };
   } catch {
     status.textContent = message("chat_read_error");
   }
@@ -111,34 +107,28 @@ continueButton.addEventListener("click", async () => {
   navigating = true;
   continueButton.disabled = true;
   try {
-    const origins = [new URL(target.newChat).origin + "/*"];
-    if (chrome.permissions && await chrome.permissions.request({ origins })) {
-      status.textContent = message("preparing_destination");
-      const result = await chrome.runtime.sendMessage({
-        type: "open-draft", target: destination.value, text,
-      });
-      if (result?.inserted) {
-        navigating = false;
-        continueButton.disabled = projectPending;
-        return;
+    try {
+      const origins = [new URL(target.newChat).origin + "/*"];
+      if (chrome.permissions && await chrome.permissions.request({ origins })) {
+        status.textContent = message("preparing_destination");
+        const result = await chrome.runtime.sendMessage({
+          type: "open-draft", target: destination.value, text,
+        });
+        if (result?.inserted) return;
+        fallbackTab = result?.tabId;
       }
-      fallbackTab = result?.tabId;
+    } catch {
+      // Clipboard transfer still works when a site blocks direct insertion.
     }
-  } catch {
-    // Fall back to clipboard transfer if the browser or site denies injection.
-  }
 
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    status.textContent = message("clipboard_error");
-    draft.select();
-    navigating = false;
-    continueButton.disabled = projectPending;
-    return;
-  }
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      status.textContent = message("clipboard_error");
+      draft.select();
+      return;
+    }
 
-  try {
     status.textContent = message("clipboard_ready");
     if (fallbackTab != null) await chrome.tabs.update(fallbackTab, { active: true });
     else await chrome.tabs.create({ url: target.newChat });
@@ -150,4 +140,4 @@ continueButton.addEventListener("click", async () => {
   }
 });
 
-await loadConversation();
+await loadProjects(await loadConversation());
